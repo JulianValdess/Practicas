@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -60,8 +61,10 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Inicio(){
 
-    var texto4 by remember { mutableStateOf("") }
+    var valorA by remember { mutableStateOf("") }
+    var valorB by remember { mutableStateOf("") }
     val context = LocalContext.current
+    var Resultado by remember { mutableStateOf("") }
 
     Column(modifier=Modifier
         .fillMaxSize()
@@ -80,23 +83,37 @@ fun Inicio(){
         }
         Row(modifier=Modifier.padding(0.dp,0.dp,0.dp,30.dp)){
             OutlinedTextField(
-                value=texto4,
+                value= valorA,
                 label={Text("Nombre")},
-                onValueChange ={texto4=it}
+                onValueChange ={valorA=it}
+            )
+        }
+        Row(modifier=Modifier.padding(0.dp,0.dp,0.dp,30.dp)){
+            OutlinedTextField(
+                value= valorB,
+                label={Text("Apellido")},
+                onValueChange ={valorB=it}
             )
         }
         Row(modifier=Modifier.padding(20.dp)) {
-            Button(onClick = { /*TODO*/
-                Toast.makeText(
-                    context,
-                     texto4,
-                     Toast.LENGTH_LONG
-                ).show()
+            OutlinedButton(onClick = { /*TODO*/
+                val a = valorA.toInt()
+                val b = valorB.toInt()
+                val c = a+b
+                Resultado = c.toString()
 
             }
             ) {
                 Text("Enviar")
             }
+
+        }
+        Row(modifier=Modifier.padding(0.dp,0.dp,0.dp,30.dp)){
+            OutlinedTextField(
+                value= Resultado,
+                label={Text("Resultado")},
+                onValueChange ={Resultado=it}
+            )
         }
     }
 }
