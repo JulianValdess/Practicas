@@ -16,7 +16,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.practicas.ui.theme.PracticasTheme
 
-// Modelo de la tarifa ISR
+// Modelo de la tarifa ISR zzz
 data class TarifaISR(
     val limInf: Double,
     val limSup: Double?,
