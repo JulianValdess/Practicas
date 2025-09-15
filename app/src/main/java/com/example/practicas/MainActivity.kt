@@ -21,72 +21,86 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            CalculadoraApp()
+            Calculadora()
         }
     }
 }
 
 @Composable
-fun CalculadoraApp() {
+fun Calculadora() {
     var display by remember { mutableStateOf("0") }
-    var operador by remember { mutableStateOf<String?>(null) }
     var primerNumero by remember { mutableStateOf<Double?>(null) }
+    var operador by remember { mutableStateOf<String?>(null) }
 
-    // 👉 Funciones directas
+    // --- Funciones internas ---
     fun limpiar() {
         display = "0"
-        operador = null
         primerNumero = null
+        operador = null
     }
 
     fun borrar() {
         display = if (display.length > 1) display.dropLast(1) else "0"
     }
 
-    fun sumar() {
-        primerNumero = display.toDoubleOrNull()
-        operador = "+"
-        display = "0"
-    }
-
-    fun restar() {
-        primerNumero = display.toDoubleOrNull()
-        operador = "-"
-        display = "0"
-    }
-
-    fun multiplicar() {
-        primerNumero = display.toDoubleOrNull()
-        operador = "×"
-        display = "0"
-    }
-
-    fun dividir() {
-        primerNumero = display.toDoubleOrNull()
-        operador = "÷"
-        display = "0"
-    }
-
-    fun resultado() {
-        val segundo = display.toDoubleOrNull()
-        if (primerNumero != null && segundo != null && operador != null) {
-            val res = when (operador) {
-                "+" -> primerNumero!! + segundo
-                "-" -> primerNumero!! - segundo
-                "×" -> primerNumero!! * segundo
-                "÷" -> if (segundo != 0.0) primerNumero!! / segundo else Double.NaN
-                else -> Double.NaN
-            }
-            display = if (res.isNaN()) "Error" else res.toString()
-            operador = null
-            primerNumero = null
-        }
-    }
-
     fun agregar(simbolo: String) {
+        if (simbolo == "." && display.contains(".")) return
         display = if (display == "0") simbolo else display + simbolo
     }
 
+    fun calcularResultado() {
+        val partes = display.split(" ")
+        if (partes.size < 3) return
+        val num1 = partes[0].toDoubleOrNull()
+        val op = partes[1]
+        val num2 = partes[2].toDoubleOrNull()
+
+        if (num1 != null && num2 != null) {
+            val res = when (op) {
+                "+" -> num1 + num2
+                "-" -> num1 - num2
+                "×" -> num1 * num2
+                "÷" -> if (num2 != 0.0) num1 / num2 else Double.NaN
+                else -> Double.NaN
+            }
+            display = if (res.isNaN()) "Error" else res.toString().removeSuffix(".0")
+            primerNumero = null
+            operador = null
+        }
+    }
+
+    fun agregarOperador(op: String) {
+        if (operador != null) {
+            calcularResultado() // calcula intermedio si ya hay operador
+        }
+        primerNumero = display.toDoubleOrNull()
+        operador = op
+        display += " $op "
+    }
+
+    // --- Botón composable ---
+    @Composable
+    fun Boton(text: String, naranja: Boolean = false, onClick: () -> Unit) {
+        val bgColor = when {
+            naranja -> Color(0xFFFF9500)
+            text == "C" || text == "←" -> Color.Gray
+            else -> Color(0xFF333333)
+        }
+        val textColor = if (bgColor == Color.Gray) Color.Black else Color.White
+
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+
+                .aspectRatio(1f)
+                .background(bgColor, CircleShape)
+                .clickable { onClick() }
+        ) {
+            Text(text, fontSize = 28.sp, color = textColor, fontWeight = FontWeight.Bold)
+        }
+    }
+
+    // --- Layout ---
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -95,7 +109,6 @@ fun CalculadoraApp() {
         verticalArrangement = Arrangement.Bottom,
         horizontalAlignment = Alignment.End
     ) {
-        // Pantalla
         Text(
             text = display,
             color = Color.White,
@@ -107,79 +120,27 @@ fun CalculadoraApp() {
             textAlign = TextAlign.End
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(Modifier.height(16.dp))
 
-        // Fila 1
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CalculadoraBoton("C") { limpiar() }
-            CalculadoraBoton("←") { borrar() }
-            CalculadoraBoton("÷", naranja = true) { dividir() }
-        }
-        Spacer(Modifier.height(12.dp))
-
-        // Fila 2
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CalculadoraBoton("7") { agregar("7") }
-            CalculadoraBoton("8") { agregar("8") }
-            CalculadoraBoton("9") { agregar("9") }
-            CalculadoraBoton("×", naranja = true) { multiplicar() }
-        }
-        Spacer(Modifier.height(12.dp))
-
-        // Fila 3
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CalculadoraBoton("4") { agregar("4") }
-            CalculadoraBoton("5") { agregar("5") }
-            CalculadoraBoton("6") { agregar("6") }
-            CalculadoraBoton("-", naranja = true) { restar() }
-        }
-        Spacer(Modifier.height(12.dp))
-
-        // Fila 4
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CalculadoraBoton("1") { agregar("1") }
-            CalculadoraBoton("2") { agregar("2") }
-            CalculadoraBoton("3") { agregar("3") }
-            CalculadoraBoton("+", naranja = true) { sumar() }
-        }
-        Spacer(Modifier.height(12.dp))
-
-        // Fila 5
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CalculadoraBoton("0", anchoDoble = true) { agregar("0") }
-            CalculadoraBoton(".") { agregar(".") }
-            CalculadoraBoton("=", naranja = true) { resultado() }
-        }
-    }
-}
-
-@Composable
-fun CalculadoraBoton(
-    text: String,
-    naranja: Boolean = false,
-    anchoDoble: Boolean = false,
-    onClick: () -> Unit
-) {
-    val backgroundColor =
-        if (naranja) Color(0xFFFF9500)
-        else if (text == "C" || text == "←") Color.Gray
-        else Color(0xFF333333)
-
-    val textColor = if (backgroundColor == Color.Gray) Color.Black else Color.White
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .then(if (anchoDoble) Modifier.weight(2f) else Modifier.weight(1f))
-            .aspectRatio(1f)
-            .background(backgroundColor, shape = CircleShape)
-            .clickable { onClick() }
-    ) {
-        Text(
-            text = text,
-            fontSize = 28.sp,
-            color = textColor,
-            fontWeight = FontWeight.Bold
+        val filas = listOf(
+            listOf("C" to { limpiar() }, "←" to { borrar() }, "÷" to { agregarOperador("÷") }),
+            listOf("7" to { agregar("7") }, "8" to { agregar("8") }, "9" to { agregar("9") }, "×" to { agregarOperador("×") }),
+            listOf("4" to { agregar("4") }, "5" to { agregar("5") }, "6" to { agregar("6") }, "-" to { agregarOperador("-") }),
+            listOf("1" to { agregar("1") }, "2" to { agregar("2") }, "3" to { agregar("3") }, "+" to { agregarOperador("+") }),
+            listOf("0" to { agregar("0") }, "." to { agregar(".") }, "=" to { calcularResultado() })
         )
+
+        filas.forEach { fila ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                fila.forEach { (texto, accion) ->
+                    val naranja = texto in listOf("+", "-", "×", "÷", "=")
+                    Boton(texto, naranja = naranja, onClick = accion)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
     }
 }
